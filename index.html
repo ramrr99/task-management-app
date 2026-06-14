@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Task Management Application</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f4f6f9}
+.container{width:90%;max-width:800px;margin:30px auto}
+.card{background:#fff;padding:20px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+h1{text-align:center;margin-bottom:20px;color:#333}
+input,button{padding:10px;margin:5px 0;width:100%;border:1px solid #ccc;border-radius:5px}
+button{background:#2563eb;color:#fff;border:none;cursor:pointer}
+.task{display:flex;justify-content:space-between;align-items:center;padding:10px;margin-top:10px;border:1px solid #ddd;border-radius:5px}
+.completed{text-decoration:line-through;color:green}
+.actions button{width:auto;margin-left:5px;padding:8px 12px}
+.hidden{display:none}
+@media(max-width:600px){.task{flex-direction:column;align-items:flex-start}.actions{margin-top:10px}}
+</style>
+</head>
+<body>
+<div class="container">
+<div id="loginPage" class="card">
+<h1>Login</h1>
+<input type="text" id="username" placeholder="Username">
+<input type="password" id="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p>Demo Login:<br>Username: admin<br>Password: admin123</p>
+</div>
+
+<div id="appPage" class="hidden">
+<div class="card">
+<h1>Task Management App</h1>
+<input type="text" id="taskInput" placeholder="Enter Task">
+<button onclick="addTask()">Add Task</button>
+<div id="taskList"></div>
+<button style="margin-top:15px;background:red;" onclick="logout()">Logout</button>
+</div>
+</div>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+function login(){
+ let user=document.getElementById("username").value;
+ let pass=document.getElementById("password").value;
+ if(user==="admin"&&pass==="admin123"){
+  document.getElementById("loginPage").classList.add("hidden");
+  document.getElementById("appPage").classList.remove("hidden");
+  loadTasks();
+ } else alert("Invalid Credentials");
+}
+function logout(){location.reload();}
+function addTask(){
+ let input=document.getElementById("taskInput");
+ if(input.value.trim()===""){alert("Enter a task");return;}
+ tasks.push({text:input.value,completed:false});
+ localStorage.setItem("tasks",JSON.stringify(tasks));
+ input.value="";
+ loadTasks();
+}
+function loadTasks(){
+ let taskList=document.getElementById("taskList");
+ taskList.innerHTML="";
+ tasks.forEach((task,index)=>{
+  let div=document.createElement("div");
+  div.className="task";
+  div.innerHTML=`<span class="${task.completed?'completed':''}">${task.text}</span>
+  <div class="actions">
+  <button onclick="toggleTask(${index})">${task.completed?'Undo':'Complete'}</button>
+  <button onclick="editTask(${index})">Edit</button>
+  <button onclick="deleteTask(${index})">Delete</button>
+  </div>`;
+  taskList.appendChild(div);
+ });
+}
+function toggleTask(index){tasks[index].completed=!tasks[index].completed;localStorage.setItem("tasks",JSON.stringify(tasks));loadTasks();}
+function editTask(index){let updated=prompt("Edit Task",tasks[index].text);if(updated&&updated.trim()!==""){tasks[index].text=updated;localStorage.setItem("tasks",JSON.stringify(tasks));loadTasks();}}
+function deleteTask(index){if(confirm("Delete this task?")){tasks.splice(index,1);localStorage.setItem("tasks",JSON.stringify(tasks));loadTasks();}}
+</script>
+</body>
+</html>
